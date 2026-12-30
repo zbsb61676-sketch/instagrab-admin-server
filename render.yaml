@@ -1,0 +1,32 @@
+services:
+  - type: web
+    name: instagrab-admin-server
+    runtime: node
+    plan: free
+    region: singapore
+    buildCommand: npm install
+    startCommand: npm start
+    healthCheckPath: /health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: ADMIN_PANEL_PASSWORD
+        sync: false
+      - key: SESSION_SECRET
+        generateValue: true
+      - key: INSTAGRAB_BACKEND_URL
+        value: https://instagrab.whatsaapapiservice.in
+      - key: INSTAGRAB_BACKEND_API_KEY
+        sync: false
+      - key: USDT_SERVER_URL
+        value: https://usdt-payment-verifier.onrender.com
+      - key: USDT_SERVER_API_KEY
+        sync: false
+      - key: RECEIPTS_SERVER_URL
+        value: https://receipts-data-server.onrender.com
+      - key: RECEIPTS_SERVER_API_KEY
+        sync: false
+      - key: MOBILE_BACKEND_URL
+        value: https://instagrab-mobile-backend.onrender.com
+      - key: MOBILE_BACKEND_API_KEY
+        sync: false
