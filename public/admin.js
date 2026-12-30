@@ -95,7 +95,8 @@
         ['Licenses Issued', ig.totalLicenses ?? ig.stats?.totalLicenses ?? '—', data.instagrab.ok ? 'instagrab-backend' : data.instagrab.error],
         ['Active Devices', ig.activeDevices ?? ig.stats?.activeDevices ?? '—', 'PC + Android seats'],
         ['Mobile App Devices', mob.stats?.totalDevices ?? mob.totalDevices ?? '—', data.mobile.ok ? 'instagrab-mobile-backend' : data.mobile.error],
-        ['Receipts / Invoices', rc.stats?.totalReceipts ?? rc.totalReceipts ?? usdt.stats?.paidCount ?? '—', data.receipts.ok ? 'receipts-data-server' : data.receipts.error],
+        ['Receipts / Invoices', rc.stats?.totalInvoices ?? rc.stats?.paidReceipts ?? '—', data.receipts.ok ? `${rc.stats?.paidReceipts ?? 0} paid • ${rc.stats?.totalUsdtRevenue ?? '0'} USDT` : data.receipts.error],
+        ['USDT Invoices', usdt.total ?? usdt.invoices?.length ?? '—', data.usdt.ok ? 'usdt-payment-verifier' : data.usdt.error],
       ];
       for (const [label, val, sub] of kpis) {
         grid.appendChild(el('div', { class: 'kpi' }, [

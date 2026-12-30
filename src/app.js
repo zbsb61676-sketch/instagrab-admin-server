@@ -117,7 +117,7 @@ function createApp(config, { fetchImpl = fetch } = {}) {
         ? requestJson(`${s.instagrab.url}/api/v1/overview`, { apiKey: s.instagrab.apiKey, fetchImpl })
         : Promise.resolve({ ok: false, status: 0, error: 'Missing INSTAGRAB_BACKEND_API_KEY', data: null }),
       s.usdt.apiKey
-        ? requestJson(`${s.usdt.url}/api/v1/overview`, { apiKey: s.usdt.apiKey, fetchImpl })
+        ? requestJson(`${s.usdt.url}/api/v1/invoices?limit=20`, { apiKey: s.usdt.apiKey, fetchImpl })
         : Promise.resolve({ ok: false, status: 0, error: 'Missing USDT_SERVER_API_KEY', data: null }),
       s.receipts.apiKey
         ? requestJson(`${s.receipts.url}/api/v1/overview`, { apiKey: s.receipts.apiKey, fetchImpl })
