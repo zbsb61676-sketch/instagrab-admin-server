@@ -32,6 +32,7 @@
           <button type="button" class="tab active" data-tab="overview">Overview</button>
           <button type="button" class="tab" data-tab="mobile">Mobile Releases</button>
           <button type="button" class="tab" data-tab="licenses">Licenses</button>
+          <button type="button" class="tab" data-tab="rewards">Partners &amp; Payouts</button>
           <button type="button" class="tab" data-tab="health">Services Health</button>
         </nav>
         <div class="topbar-actions">
@@ -117,6 +118,33 @@
               </tr>
             </thead>
             <tbody id="licenses-tbody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- Partners & Payouts -->
+      <section class="panel" data-panel="rewards" hidden>
+        <div class="panel-head">
+          <h2>Partners &amp; Payouts</h2>
+          <span class="muted">Real 20% commission payouts &amp; 2× non-withdrawable credits</span>
+        </div>
+        <div class="card">
+          <h3>Payout Requests</h3>
+          <div id="payouts-admin-list" class="list"></div>
+        </div>
+        <div class="card table-wrap">
+          <table class="table">
+            <thead>
+              <tr>
+                <th>Partner</th>
+                <th>Ref Code</th>
+                <th>Cash Balance</th>
+                <th>Promo Credits</th>
+                <th>Sales</th>
+                <th>Grant Credits</th>
+              </tr>
+            </thead>
+            <tbody id="partners-tbody"></tbody>
           </table>
         </div>
       </section>

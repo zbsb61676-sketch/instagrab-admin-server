@@ -48,6 +48,7 @@ function createApp(config, { fetchImpl = fetch } = {}) {
         usdt: Boolean(config.services.usdt.apiKey),
         receipts: Boolean(config.services.receipts.apiKey),
         mobile: Boolean(config.services.mobile.apiKey),
+        rewards: Boolean(config.services.rewards.apiKey),
       },
     });
   });
@@ -112,7 +113,7 @@ function createApp(config, { fetchImpl = fetch } = {}) {
 
   api.get('/overview', async (_req, res) => {
     const s = config.services;
-    const [ig, usdt, receipts, mobile, statusData] = await Promise.all([
+    const [ig, usdt, receipts, mobile, rewards, statusData] = await Promise.all([
       s.instagrab.apiKey
         ? requestJson(`${s.instagrab.url}/api/v1/overview`, { apiKey: s.instagrab.apiKey, fetchImpl })
         : Promise.resolve({ ok: false, status: 0, error: 'Missing INSTAGRAB_BACKEND_API_KEY', data: null }),
@@ -125,6 +126,9 @@ function createApp(config, { fetchImpl = fetch } = {}) {
       s.mobile.apiKey
         ? requestJson(`${s.mobile.url}/api/v1/overview`, { apiKey: s.mobile.apiKey, fetchImpl })
         : Promise.resolve({ ok: false, status: 0, error: 'Missing MOBILE_BACKEND_API_KEY', data: null }),
+      s.rewards.apiKey
+        ? requestJson(`${s.rewards.url}/api/v1/overview`, { apiKey: s.rewards.apiKey, fetchImpl })
+        : Promise.resolve({ ok: false, status: 0, error: 'Missing REWARDS_SERVER_API_KEY', data: null }),
       requestJson(`${s.instagrab.url}/status/data`, { fetchImpl }),
     ]);
 
@@ -134,6 +138,7 @@ function createApp(config, { fetchImpl = fetch } = {}) {
       usdt: { ok: usdt.ok, error: usdt.error || null, data: usdt.data },
       receipts: { ok: receipts.ok, error: receipts.error || null, data: receipts.data },
       mobile: { ok: mobile.ok, error: mobile.error || null, data: mobile.data },
+      rewards: { ok: rewards.ok, error: rewards.error || null, data: rewards.data },
       status: { ok: statusData.ok, data: statusData.data },
     });
   });
@@ -220,6 +225,53 @@ function createApp(config, { fetchImpl = fetch } = {}) {
       fetchImpl,
     });
     return res.status(resp.ok ? 200 : resp.status || 502).json(resp.data || { error: resp.error || 'Failed to reset devices' });
+  });
+
+  // Rewards & Affiliate Server proxy
+  api.get('/rewards/partners', async (_req, res) => {
+    const svc = config.services.rewards;
+    if (!svc.apiKey) {
+      return res.status(503).json({ error: 'NOT_CONFIGURED', message: 'REWARDS_SERVER_API_KEY is not set.' });
+    }
+    const resp = await requestJson(`${svc.url}/api/v1/partners`, { apiKey: svc.apiKey, fetchImpl });
+    return res.status(resp.ok ? 200 : resp.status || 502).json(resp.data || { error: resp.error || 'Failed to load partners' });
+  });
+
+  api.get('/rewards/payouts', async (_req, res) => {
+    const svc = config.services.rewards;
+    if (!svc.apiKey) {
+      return res.status(503).json({ error: 'NOT_CONFIGURED', message: 'REWARDS_SERVER_API_KEY is not set.' });
+    }
+    const resp = await requestJson(`${svc.url}/api/v1/payouts`, { apiKey: svc.apiKey, fetchImpl });
+    return res.status(resp.ok ? 200 : resp.status || 502).json(resp.data || { error: resp.error || 'Failed to load payouts' });
+  });
+
+  api.post('/rewards/payouts/:id/status', async (req, res) => {
+    const svc = config.services.rewards;
+    if (!svc.apiKey) {
+      return res.status(503).json({ error: 'NOT_CONFIGURED', message: 'REWARDS_SERVER_API_KEY is not set.' });
+    }
+    const resp = await requestJson(`${svc.url}/api/v1/payouts/${encodeURIComponent(req.params.id)}/status`, {
+      method: 'POST',
+      apiKey: svc.apiKey,
+      body: req.body || {},
+      fetchImpl,
+    });
+    return res.status(resp.ok ? 200 : resp.status || 502).json(resp.data || { error: resp.error || 'Failed to update payout' });
+  });
+
+  api.post('/rewards/credits/grant', async (req, res) => {
+    const svc = config.services.rewards;
+    if (!svc.apiKey) {
+      return res.status(503).json({ error: 'NOT_CONFIGURED', message: 'REWARDS_SERVER_API_KEY is not set.' });
+    }
+    const resp = await requestJson(`${svc.url}/api/v1/credits/grant`, {
+      method: 'POST',
+      apiKey: svc.apiKey,
+      body: req.body || {},
+      fetchImpl,
+    });
+    return res.status(resp.ok ? 200 : resp.status || 502).json(resp.data || { error: resp.error || 'Failed to grant credits' });
   });
 
   app.use('/api', api);

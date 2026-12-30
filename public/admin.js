@@ -74,6 +74,7 @@
     if (activeTab === 'overview') return loadOverview();
     if (activeTab === 'mobile') return loadMobileConfig();
     if (activeTab === 'licenses') return loadLicenses();
+    if (activeTab === 'rewards') return loadRewards();
     if (activeTab === 'health') return loadHealth();
   }
 
@@ -112,6 +113,7 @@
         ['USDT Payment Verifier', data.usdt],
         ['Receipts & Data Server', data.receipts],
         ['Mobile Backend', data.mobile],
+        ['Rewards & Affiliate Server', data.rewards],
       ];
       for (const [name, feed] of feeds) {
         details.appendChild(el('div', { class: 'list-row' }, [
@@ -198,6 +200,100 @@
       tbody.appendChild(el('tr', null, [
         el('td', { colspan: '5', class: 'muted', text: e.message }),
       ]));
+    }
+  }
+
+  async function loadRewards() {
+    const payoutBox = document.getElementById('payouts-admin-list');
+    const tbody = document.getElementById('partners-tbody');
+    payoutBox.textContent = '';
+    tbody.textContent = '';
+    try {
+      const [poRes, paRes] = await Promise.all([
+        apiFetch('/api/rewards/payouts'),
+        apiFetch('/api/rewards/partners'),
+      ]);
+      const payouts = poRes.payouts || [];
+      if (!payouts.length) {
+        payoutBox.appendChild(el('p', { class: 'muted', text: 'No payout requests yet.' }));
+      } else {
+        for (const po of payouts) {
+          const actions = po.status === 'pending'
+            ? el('div', { class: 'row-actions' }, [
+                el('button', {
+                  type: 'button',
+                  class: 'btn-small',
+                  text: 'Mark Paid',
+                  onclick: async () => {
+                    try {
+                      await apiFetch(`/api/rewards/payouts/${encodeURIComponent(po.id)}/status`, {
+                        method: 'POST',
+                        body: JSON.stringify({ status: 'paid' }),
+                      });
+                      showToast(`Marked ₹${po.amountInr} payout as paid.`);
+                      loadRewards();
+                    } catch (e) { showToast(e.message); }
+                  },
+                }),
+                el('button', {
+                  type: 'button',
+                  class: 'btn-small btn-danger',
+                  text: 'Reject (Refund)',
+                  onclick: async () => {
+                    try {
+                      await apiFetch(`/api/rewards/payouts/${encodeURIComponent(po.id)}/status`, {
+                        method: 'POST',
+                        body: JSON.stringify({ status: 'rejected' }),
+                      });
+                      showToast(`Rejected & refunded ₹${po.amountInr}.`);
+                      loadRewards();
+                    } catch (e) { showToast(e.message); }
+                  },
+                }),
+              ])
+            : el('span', { class: 'badge ' + (po.status === 'paid' ? 'badge-ok' : 'badge-err'), text: po.status.toUpperCase() });
+          payoutBox.appendChild(el('div', { class: 'list-row' }, [
+            el('span', { text: `₹${po.amountInr} • ${po.partnerEmail} • ${po.method.toUpperCase()} (${po.destination})` }),
+            actions,
+          ]));
+        }
+      }
+
+      const partners = paRes.partners || [];
+      if (!partners.length) {
+        tbody.appendChild(el('tr', null, [
+          el('td', { colspan: '6', class: 'muted', text: 'No partners registered yet.' }),
+        ]));
+      } else {
+        for (const p of partners) {
+          tbody.appendChild(el('tr', null, [
+            el('td', { text: `${p.name} (${p.email})` }),
+            el('td', { class: 'mono', text: p.refCode }),
+            el('td', { text: `₹${Number(p.cashBalanceInr || 0).toFixed(2)}` }),
+            el('td', { text: `₹${Number(p.promoCreditsInr || 0).toFixed(2)}` }),
+            el('td', { text: String(p.salesCount || 0) }),
+            el('td', null, [
+              el('button', {
+                type: 'button',
+                class: 'btn-small',
+                text: 'Grant ₹100 → ₹200',
+                onclick: async () => {
+                  try {
+                    await apiFetch('/api/rewards/credits/grant', {
+                      method: 'POST',
+                      body: JSON.stringify({ partnerId: p.id, prepaidInr: 100 }),
+                    });
+                    showToast(`Granted ₹200 non-withdrawable credits to ${p.email}`);
+                    loadRewards();
+                  } catch (e) { showToast(e.message); }
+                },
+              }),
+            ]),
+          ]));
+        }
+      }
+    } catch (e) {
+      payoutBox.appendChild(el('p', { class: 'muted', text: e.message }));
     }
   }
 

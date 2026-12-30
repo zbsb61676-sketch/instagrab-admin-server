@@ -36,6 +36,11 @@ function loadConfig(env = process.env) {
         url: (env.MOBILE_BACKEND_URL || 'https://instagrab-mobile-backend.onrender.com').replace(/\/+$/, ''),
         apiKey: (env.MOBILE_BACKEND_API_KEY || '').trim(),
       },
+      rewards: {
+        name: 'Rewards & Affiliate Server',
+        url: (env.REWARDS_SERVER_URL || 'https://instagrab-rewards-server.onrender.com').replace(/\/+$/, ''),
+        apiKey: (env.REWARDS_SERVER_API_KEY || '').trim(),
+      },
     },
   };
 }

@@ -72,11 +72,11 @@ test('standalone instagrab-admin-server auth, aggregation, and mobile release pr
     assert.equal(ovj.mobile.ok, true);
     assert.equal(ovj.instagrab.data.totalLicenses, 12);
 
-    // 6. Services health returns 4 entries
+    // 6. Services health returns 5 entries
     const sh = await fetch(`${base}/api/services/health`, { headers: { Cookie: cookie } });
     assert.equal(sh.status, 200);
     const shj = await sh.json();
-    assert.equal(shj.services.length, 4);
+    assert.equal(shj.services.length, 5);
 
     // 7. Mobile release config proxy
     const mc = await fetch(`${base}/api/mobile/config`, { headers: { Cookie: cookie } });
